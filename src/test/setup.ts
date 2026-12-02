@@ -7,6 +7,14 @@ import { afterEach } from 'vitest'
 
 afterEach(() => cleanup())
 
+// O jsdom não implementa ResizeObserver, que o Popper do Radix usa ao abrir um cartão.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub
+
 export function createTestQueryClient() {
   return new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
