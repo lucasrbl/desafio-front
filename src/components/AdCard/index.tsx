@@ -3,6 +3,7 @@ import imagePlaceholder from '@/assets/image-placeholder.svg'
 import { CATEGORIES } from '@/constants/categories'
 import type { AdsType } from '@/types/ads'
 import { formatAdDate, formatPrice } from '@/utils'
+import { AdDescriptionInfo } from './components/AdDescriptionInfo'
 
 type AdCardProps = {
   ad: AdsType
@@ -36,6 +37,7 @@ export function AdCard({ ad }: AdCardProps) {
         >
           {categoryLabel}
         </span>
+        <AdDescriptionInfo description={ad.description} />
       </div>
       <div className="min-w-0 flex-1 space-y-2 p-3">
         <h2 className="truncate text-sm font-medium" title={ad.title}>

@@ -39,6 +39,15 @@ describe('AdCard', () => {
     expect(createdAt).toBeVisible()
   })
 
+  it('offers the description through an info icon', () => {
+    const ad = makeAd()
+
+    render(<AdCard ad={ad} />)
+
+    const infoButton = screen.getByRole('button', { name: 'Ver descrição do anúncio' })
+    expect(infoButton).toBeVisible()
+  })
+
   it('replaces the image with a placeholder when it fails to load', () => {
     const adWithBrokenImage = makeAd({ imageUrl: 'https://broken.example/missing.png' })
 
