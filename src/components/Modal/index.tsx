@@ -1,3 +1,5 @@
+import { faXmark } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useRef, type ReactNode } from 'react'
 
@@ -37,9 +39,9 @@ export function Modal({ title, description, onClose, children }: ModalProps) {
             </div>
             <Dialog.Close
               aria-label="Fechar"
-              className="rounded-lg px-2 text-2xl leading-none text-slate-500 hover:bg-slate-100"
+              className="grid size-8 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
             >
-              ×
+              <FontAwesomeIcon icon={faXmark} className="text-lg" />
             </Dialog.Close>
           </div>
           {children}
