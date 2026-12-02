@@ -2,7 +2,6 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { listAds } from '@/services/listAds'
 import {
   apiValidationDetails,
   makeAd,
@@ -15,7 +14,11 @@ import {
 import { renderWithProviders } from '@/test/setup'
 import { AdsListPage } from '..'
 
-vi.mock('@/services/listAds')
+const { listAdsMock } = vi.hoisted(() => ({
+  listAdsMock: vi.fn(),
+}))
+
+vi.mock('@/services/listAds', () => ({ listAds: listAdsMock }))
 
 const bikeAd = makeAd()
 const defaultResponse = makeListResponse([bikeAd])
@@ -41,21 +44,21 @@ function renderPage(route = '/anuncios') {
 }
 
 function getParamsSentToService() {
-  const lastCallParams = vi.mocked(listAds).mock.lastCall?.[0] ?? []
+  const lastCallParams = listAdsMock.mock.lastCall?.[0] ?? []
   return Object.fromEntries(lastCallParams)
 }
 
 describe('AdsListPage', () => {
   beforeEach(() => {
-    vi.mocked(listAds).mockReset()
-    vi.mocked(listAds).mockResolvedValue(defaultResponse)
+    listAdsMock.mockReset()
+    listAdsMock.mockReturnValue(defaultResponse)
   })
 
   it('requests the first page with the default page size and renders the ads', async () => {
     const sofaAd = makeAd({ id: 'ad-001', title: 'Sofá 3 lugares' })
     const notebookAd = makeAd({ id: 'ad-002', title: 'Notebook 15 polegadas' })
     const expectedParams = { pageSize: '8' }
-    vi.mocked(listAds).mockResolvedValue(makeListResponse([sofaAd, notebookAd]))
+    listAdsMock.mockReturnValue(makeListResponse([sofaAd, notebookAd]))
 
     renderPage()
 
@@ -81,7 +84,7 @@ describe('AdsListPage', () => {
   })
 
   it('shows the skeleton while the request is pending', () => {
-    vi.mocked(listAds).mockReturnValue(new Promise(() => {}))
+    listAdsMock.mockReturnValue(new Promise(() => {}))
 
     renderPage()
 
@@ -135,7 +138,7 @@ describe('AdsListPage', () => {
 
   it('changes the page through the pagination', async () => {
     const expectedParams = { page: '2', pageSize: '8' }
-    vi.mocked(listAds).mockResolvedValue(makeListResponse([bikeAd], multiPagePagination))
+    listAdsMock.mockReturnValue(makeListResponse([bikeAd], multiPagePagination))
     renderPage()
     await screen.findByRole('navigation', { name: 'Paginação' })
     const secondPageButton = screen.getByRole('button', { name: 'Página 2' })
@@ -148,7 +151,7 @@ describe('AdsListPage', () => {
   it('removes the page param when going back to the first page', async () => {
     const urlOnSecondPage = '/anuncios?page=2'
     const expectedParams = { pageSize: '8' }
-    vi.mocked(listAds).mockResolvedValue(
+    listAdsMock.mockReturnValue(
       makeListResponse([bikeAd], { page: 2, ...multiPagePagination }),
     )
     renderPage(urlOnSecondPage)
@@ -164,7 +167,9 @@ describe('AdsListPage', () => {
 
   it('shows an error and fetches again when retrying after a network failure', async () => {
     const expectedFetchCount = 2
-    vi.mocked(listAds).mockRejectedValueOnce(makeNetworkError())
+    listAdsMock.mockImplementationOnce(() => {
+      throw makeNetworkError()
+    })
 
     renderPage()
 
@@ -177,14 +182,16 @@ describe('AdsListPage', () => {
 
     const bikeTitle = await screen.findByRole('heading', { name: bikeAd.title })
     expect(bikeTitle).toBeVisible()
-    expect(listAds).toHaveBeenCalledTimes(expectedFetchCount)
+    expect(listAdsMock).toHaveBeenCalledTimes(expectedFetchCount)
   })
 
   it.each([
     ['404 not_found', makeNotFoundError],
     ['500 internal_error', makeInternalError],
   ])('shows the default error message when the API answers %s', async (_description, makeError) => {
-    vi.mocked(listAds).mockRejectedValue(makeError())
+    listAdsMock.mockImplementation(() => {
+      throw makeError()
+    })
 
     renderPage()
 
@@ -196,7 +203,9 @@ describe('AdsListPage', () => {
   it('shows the validation messages returned by the API', async () => {
     const invalidPageUrl = '/anuncios?page=abc'
     const validationMessage = apiValidationDetails.invalidPage.message
-    vi.mocked(listAds).mockRejectedValue(makeValidationError([apiValidationDetails.invalidPage]))
+    listAdsMock.mockImplementation(() => {
+      throw makeValidationError([apiValidationDetails.invalidPage])
+    })
 
     renderPage(invalidPageUrl)
 
@@ -211,9 +220,9 @@ describe('AdsListPage', () => {
       apiValidationDetails.invalidPage.message,
       apiValidationDetails.pageSizeTooBig.message,
     ]
-    vi.mocked(listAds).mockRejectedValue(
-      makeValidationError([apiValidationDetails.invalidPage, apiValidationDetails.pageSizeTooBig]),
-    )
+    listAdsMock.mockImplementation(() => {
+      throw makeValidationError([apiValidationDetails.invalidPage, apiValidationDetails.pageSizeTooBig])
+    })
 
     renderPage(invalidParamsUrl)
 
@@ -226,7 +235,7 @@ describe('AdsListPage', () => {
     const urlWithFilters = '/anuncios?q=carrera&category=moda'
     const expectedEmptyMessage = 'Não encontramos anúncios para "carrera".'
     const expectedParamsAfterReset = { pageSize: '8' }
-    vi.mocked(listAds).mockResolvedValue(makeListResponse([]))
+    listAdsMock.mockReturnValue(makeListResponse([]))
     renderPage(urlWithFilters)
 
     const emptyMessage = await screen.findByText(expectedEmptyMessage)
