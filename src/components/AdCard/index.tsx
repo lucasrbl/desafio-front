@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import imagePlaceholder from '@/assets/image-placeholder.svg'
 import { CATEGORIES } from '@/constants/categories'
 import type { AdsType } from '@/types/ads'
 import { formatAdDate, formatPrice } from '@/utils'
@@ -7,18 +9,25 @@ type AdCardProps = {
 }
 
 export function AdCard({ ad }: AdCardProps) {
+  const [hasImageError, setHasImageError] = useState(false)
+  const imageSource = hasImageError ? imagePlaceholder : ad.imageUrl
   const categoryLabel = CATEGORIES.find((category) => category.id === ad.category)?.label
   const formattedPrice = formatPrice(ad.price)
   const formattedCreatedAt = formatAdDate(ad.createdAt)
   const locationLabel = ad.location ?? 'Local não informado'
 
+  function handleImageError() {
+    setHasImageError(true)
+  }
+
   return (
     <article className="flex overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:block">
       <div className="relative aspect-square w-32 shrink-0 sm:aspect-4/3 sm:w-full">
         <img
-          src={ad.imageUrl}
+          src={imageSource}
           alt={ad.title}
           loading="lazy"
+          onError={handleImageError}
           className="h-full w-full object-cover"
         />
         <span
