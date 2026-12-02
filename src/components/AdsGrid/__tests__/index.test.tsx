@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { makeAd } from '@/test/fixtures'
+import { makeAd } from '@/test/mocks'
 import type { AdsType } from '@/types/ads'
 import { AdsGrid } from '..'
 

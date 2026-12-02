@@ -1,9 +1,14 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiValidationDetails, makeInternalError, makeValidationError } from '@/test/apiErrors'
-import { makeAd, makeListResponse } from '@/test/fixtures'
+import {
+  apiValidationDetails,
+  makeAd,
+  makeInternalError,
+  makeListResponse,
+  makeValidationError,
+} from '@/test/mocks'
+import { createQueryWrapper } from '@/test/setup'
 
-import { createQueryWrapper } from '@/test/utils'
 import { useListAds } from '..'
 
 const { listAdsMock } = vi.hoisted(() => ({

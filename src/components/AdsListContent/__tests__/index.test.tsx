@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeAd, makeListResponse } from '@/test/fixtures'
+import { makeAd, makeListResponse } from '@/test/mocks'
 import { AdsListContent } from '..'
 
 const mocks = vi.hoisted(() => ({

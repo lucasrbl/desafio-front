@@ -1,8 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiValidationDetails, makeInternalError, makeValidationError } from '@/test/apiErrors'
-import { makeAd } from '@/test/fixtures'
-import { createQueryWrapper, createTestQueryClient } from '@/test/utils'
+import { apiValidationDetails, makeAd, makeInternalError, makeValidationError } from '@/test/mocks'
+import { createQueryWrapper, createTestQueryClient } from '@/test/setup'
 import type { AdsCreateRequestType } from '@/types/ads'
 import { useCreateAd } from '..'
 
