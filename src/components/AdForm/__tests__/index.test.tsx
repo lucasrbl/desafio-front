@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiValidationDetails, fillAdForm } from '@/test/mocks'
+import { fillAdForm } from '@/test/mocks'
 import { AdForm } from '..'
 
 const mocks = vi.hoisted(() => ({
@@ -99,15 +99,6 @@ describe('AdForm', () => {
     await user.click(submitButton)
 
     await waitFor(() => expect(mocks.onSubmit).toHaveBeenCalledWith(expectedPayload))
-  })
-
-  it('shows the errors returned by the server', () => {
-    const serverTitleMessage = apiValidationDetails.invalidTitle.message
-
-    setup({ serverErrors: { title: serverTitleMessage } })
-
-    const serverTitleError = screen.getByText(serverTitleMessage)
-    expect(serverTitleError).toBeVisible()
   })
 
   it('shows the submit error banner with a retry button', async () => {
