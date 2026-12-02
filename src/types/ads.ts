@@ -42,7 +42,7 @@ export type AdsCreateRequestType = {
 export type CreateAdsResponseType = AdsType
 
 export type AdsErrorResponseType = {
-  error: 'validation_error' | 'invalid_json'
+  error: 'validation_error' | 'invalid_json' | 'not_found' | 'internal_error'
   details?: AdsErrorDetailsType[]
 }
 
@@ -53,5 +53,3 @@ export type AdsFormValuesType = {
   category: string
   imageUrl: string
 }
-
-export type AdsFormErrorsType = Partial<Record<keyof AdsFormValuesType, string>>

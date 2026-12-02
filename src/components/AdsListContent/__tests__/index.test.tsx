@@ -66,10 +66,10 @@ describe('AdsListContent', () => {
     expect(pagination).toBeVisible()
   })
 
-  it('flags the list as busy while fetching a new page', () => {
-    const dataFromPreviousPage = makeListResponse()
+  it('flags the list as busy while the cached data is refreshed', () => {
+    const cachedData = makeListResponse()
 
-    const { container } = render(<AdsListContent data={dataFromPreviousPage} isFetching {...mocks} />)
+    const { container } = render(<AdsListContent data={cachedData} isFetching {...mocks} />)
 
     const listWrapper = container.firstElementChild
     expect(listWrapper).toHaveAttribute('aria-busy', 'true')

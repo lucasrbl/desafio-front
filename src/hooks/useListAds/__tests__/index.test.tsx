@@ -110,10 +110,10 @@ describe('useListAds', () => {
     expect(listAdsMock).toHaveBeenCalledTimes(expectedFetchCount)
   })
 
-  it('keeps the previous page on screen while the next one loads', async () => {
+  it('has no data while a new query loads, instead of keeping the previous one', async () => {
     const firstPageResponse = makeListResponse([makeAd({ id: 'ad-001' })])
     const secondPageResponse = makeListResponse([makeAd({ id: 'ad-002' })])
-    
+
     listAdsMock.mockReturnValueOnce(firstPageResponse).mockReturnValueOnce(secondPageResponse)
 
     const { result, rerender } = renderHook(({ params }) => useListAds(params), {
@@ -124,10 +124,9 @@ describe('useListAds', () => {
 
     rerender({ params: new URLSearchParams({ page: '2' }) })
 
-    expect(result.current.isPlaceholderData).toBe(true)
-    expect(result.current.data).toEqual(firstPageResponse)
+    expect(result.current.data).toBeUndefined()
+    expect(result.current.isPlaceholderData).toBe(false)
 
-    await waitFor(() => expect(result.current.isPlaceholderData).toBe(false))
-    expect(result.current.data).toEqual(secondPageResponse)
+    await waitFor(() => expect(result.current.data).toEqual(secondPageResponse))
   })
 })
